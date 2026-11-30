@@ -7,7 +7,7 @@
 // upgrade-insecure-requests is added in prod only: it forces HTTPS and must not be sent on
 // localhost — Safari (unlike Chrome/Edge) persists the upgrade and refuses HTTP even for local dev.
 
-import { ASSETS_CDN } from "../assets/cdn";
+import { ASSETS_CDN, HF_MODEL_ORIGINS, ORT_WASM_CDN } from "../assets/cdn";
 
 const VERCEL_ANALYTICS_ORIGIN = "https://va.vercel-scripts.com";
 const POSTHOG_SCRIPT_ORIGIN = "https://us-assets.i.posthog.com";
@@ -15,9 +15,11 @@ const POSTHOG_INGEST_ORIGIN = "https://us.i.posthog.com";
 const SENTRY_INGEST_ORIGINS = "https://*.ingest.sentry.io https://*.ingest.us.sentry.io";
 
 export function buildCSP(isProd: boolean): string {
+  // 'wasm-unsafe-eval' lets WebAssembly compile (CamSense's ONNX Runtime) without
+  // allowing JS eval. ORT_WASM_CDN is the one pinned path ONNX Runtime's loader comes from.
   const scriptSrc = isProd
-    ? `script-src 'self' 'unsafe-inline' ${VERCEL_ANALYTICS_ORIGIN} ${POSTHOG_SCRIPT_ORIGIN}`
-    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${VERCEL_ANALYTICS_ORIGIN} ${POSTHOG_SCRIPT_ORIGIN}`;
+    ? `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${VERCEL_ANALYTICS_ORIGIN} ${POSTHOG_SCRIPT_ORIGIN} ${ORT_WASM_CDN}`
+    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' ${VERCEL_ANALYTICS_ORIGIN} ${POSTHOG_SCRIPT_ORIGIN} ${ORT_WASM_CDN}`;
 
   return [
     "default-src 'self'",
@@ -29,7 +31,7 @@ export function buildCSP(isProd: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://webcams.nyctmc.org https://api.maptiler.com https://*.cartocdn.com https://*.basemaps.cartocdn.com https://img.youtube.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    `connect-src 'self' https://api.maptiler.com https://*.cartocdn.com https://*.basemaps.cartocdn.com https://tiles.openfreemap.org https://api.open-meteo.com ${VERCEL_ANALYTICS_ORIGIN} ${POSTHOG_INGEST_ORIGIN} ${POSTHOG_SCRIPT_ORIGIN} ${SENTRY_INGEST_ORIGINS}`,
+    `connect-src 'self' https://api.maptiler.com https://*.cartocdn.com https://*.basemaps.cartocdn.com https://tiles.openfreemap.org https://api.open-meteo.com ${ORT_WASM_CDN} ${HF_MODEL_ORIGINS} ${VERCEL_ANALYTICS_ORIGIN} ${POSTHOG_INGEST_ORIGIN} ${POSTHOG_SCRIPT_ORIGIN} ${SENTRY_INGEST_ORIGINS}`,
     "worker-src 'self' blob:",
     `media-src 'self' blob: https://fm939.wnyc.org https://stream.wqxr.org ${ASSETS_CDN}/`,
     "frame-src 'none'",

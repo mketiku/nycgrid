@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASSETS_CDN } from "@/lib/assets/cdn";
+import { ASSETS_CDN, ORT_WASM_CDN } from "@/lib/assets/cdn";
 import { buildCSP, CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from "./headers";
 
 function directiveValue(csp: string, directive: string): string {
@@ -50,6 +50,23 @@ describe("security headers", () => {
 
     it("allows PostHog asset fetches (surveys, source maps) via connect-src", () => {
       expect(directiveValue(prodCSP, "connect-src")).toContain("https://us-assets.i.posthog.com");
+    });
+
+    it("lets CamSense compile WebAssembly without allowing JS eval", () => {
+      expect(directiveValue(prodCSP, "script-src").split(/\s+/)).toContain("'wasm-unsafe-eval'");
+      expect(directiveValue(prodCSP, "script-src").split(/\s+/)).not.toContain("'unsafe-eval'");
+    });
+
+    it("allows ONNX Runtime only from its pinned jsDelivr path", () => {
+      expect(directiveValue(prodCSP, "script-src")).toContain(ORT_WASM_CDN);
+      expect(directiveValue(prodCSP, "connect-src")).toContain(ORT_WASM_CDN);
+      expect(directiveValue(prodCSP, "script-src")).not.toMatch(/https:\/\/cdn\.jsdelivr\.net\/npm\/(\s|$)/);
+    });
+
+    it("lets CamSense download model weights from the Hugging Face Hub", () => {
+      const connect = directiveValue(prodCSP, "connect-src");
+      expect(connect).toContain("https://huggingface.co");
+      expect(connect).toContain("https://*.hf.co");
     });
 
     // No same-origin tunnel: the browser SDK posts straight to the DSN host.

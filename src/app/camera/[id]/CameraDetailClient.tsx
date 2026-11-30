@@ -11,6 +11,7 @@ import { FrameDiff } from "@/features/camera-feed/FrameDiff";
 import type { DiffResult } from "@/features/camera-feed/FrameDiff";
 import { useFrameBuffer } from "@/features/camera-feed/useFrameBuffer";
 import { useGifExport } from "@/features/camera-feed/useGifExport";
+import { useCamSense, CamSenseButton, CamSensePanel, CamSenseOverlay } from "@/features/camsense";
 import { trackCameraView, trackGifExport } from "@/lib/analytics/session";
 import {
   captureCameraFeedView,
@@ -66,12 +67,16 @@ export function CameraDetailClient({
   const [frameCount, setFrameCount] = useState(0);
   const [diffResult, setDiffResult] = useState<DiffResult | null>(null);
 
+  const camSense = useCamSense(camera.id);
+  const { analyze: analyzeFrame } = camSense;
+
   const handleFrameLoad = useCallback(
     (img: HTMLImageElement) => {
       captureFrame(img);
       setFrameCount(getCount());
+      void analyzeFrame(img);
     },
-    [captureFrame, getCount]
+    [captureFrame, getCount, analyzeFrame]
   );
 
   const { copied, share } = useShareUrl();
@@ -131,6 +136,13 @@ export function CameraDetailClient({
           className="absolute inset-0 w-full h-full"
           onFrameLoad={handleFrameLoad}
         />
+        {camSense.status === "ready" && !diffResult && (
+          <CamSenseOverlay
+            detections={camSense.detections}
+            width={camSense.frameWidth}
+            height={camSense.frameHeight}
+          />
+        )}
         {diffResult && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,6 +189,10 @@ export function CameraDetailClient({
           <CameraIcon className="w-3.5 h-3.5" />
           Photobooth
         </Link>
+        <CamSenseButton
+          state={camSense}
+          onToggle={() => (camSense.status === "off" ? camSense.enable() : camSense.disable())}
+        />
         <FrameDiff
           camera={camera}
           onDiffResult={(result) => {
@@ -196,6 +212,8 @@ export function CameraDetailClient({
           {copied ? "Copied!" : "Share"}
         </button>
       </div>
+
+      <CamSensePanel state={camSense} />
 
       <p className="font-mono text-[10px] text-[var(--color-text-muted)]">
         Refreshes every 10s · Source: NYC DOT
