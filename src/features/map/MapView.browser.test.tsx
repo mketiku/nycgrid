@@ -466,6 +466,23 @@ describe("MapView", () => {
     expect(flyTo).not.toHaveBeenCalled();
     randomSpy.mockRestore();
   });
+  it("answers a browser state request with whether the camera browser is open", () => {
+    render(<MapView cameras={cameras} />);
+    const states: boolean[] = [];
+    const record = (e: Event) => states.push((e as CustomEvent<{ open: boolean }>).detail.open);
+    window.addEventListener("map:browserState", record);
+
+    act(() => {
+      window.dispatchEvent(new CustomEvent("map:openBrowser"));
+    });
+    states.length = 0;
+    act(() => {
+      window.dispatchEvent(new CustomEvent("map:requestBrowserState"));
+    });
+
+    expect(states).toEqual([true]);
+    window.removeEventListener("map:browserState", record);
+  });
 });
 
 describe("CameraBrowsePanel", () => {

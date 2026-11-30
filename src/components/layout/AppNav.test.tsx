@@ -44,8 +44,32 @@ describe("AppNav", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /search cameras/i }));
 
-    expect(dispatchSpy).toHaveBeenCalledWith(expect.any(CustomEvent));
-    expect((dispatchSpy.mock.calls[0][0] as CustomEvent).type).toBe("map:openBrowser");
+    const types = dispatchSpy.mock.calls.map(([event]) => event.type);
+    expect(types).toContain("map:openBrowser");
+    dispatchSpy.mockRestore();
+  });
+
+  it("asks the map for the camera browser's state when it mounts", () => {
+    mockUsePathname.mockReturnValue("/explore");
+    const dispatchSpy = vi.spyOn(window, "dispatchEvent");
+
+    render(<AppNav />);
+
+    const types = dispatchSpy.mock.calls.map(([event]) => event.type);
+    expect(types).toContain("map:requestBrowserState");
+    dispatchSpy.mockRestore();
+  });
+
+  it("shows Back to map when the map answers that the browser is open", () => {
+    mockUsePathname.mockReturnValue("/explore");
+    const answer = () =>
+      window.dispatchEvent(new CustomEvent("map:browserState", { detail: { open: true } }));
+    window.addEventListener("map:requestBrowserState", answer);
+
+    render(<AppNav />);
+
+    expect(screen.getByRole("button", { name: "Back to map" })).toBeInTheDocument();
+    window.removeEventListener("map:requestBrowserState", answer);
   });
 
   it("Search is always visible in the mobile nav bar", () => {

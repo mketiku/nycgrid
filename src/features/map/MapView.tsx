@@ -264,9 +264,16 @@ export function MapView({
     };
   }, []);
 
-  // Broadcast browser open/close state so AppNav can reflect active tab
+  // Broadcast browser open/close state so AppNav can reflect active tab, and
+  // answer when a freshly mounted AppNav asks for it.
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("map:browserState", { detail: { open: mobileListOpen } }));
+    const broadcast = () =>
+      window.dispatchEvent(
+        new CustomEvent("map:browserState", { detail: { open: mobileListOpen } })
+      );
+    broadcast();
+    window.addEventListener("map:requestBrowserState", broadcast);
+    return () => window.removeEventListener("map:requestBrowserState", broadcast);
   }, [mobileListOpen]);
 
   // Deep-link from PersistentMap: fired when user navigates to /explore with a

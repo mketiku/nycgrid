@@ -37,6 +37,9 @@ export function AppNav() {
       setIsBrowserOpen((e as CustomEvent<{ open: boolean }>).detail.open);
     };
     window.addEventListener("map:browserState", handler);
+    // The nav remounts when the route group changes, so ask the map where the
+    // camera browser stands instead of assuming it is closed.
+    window.dispatchEvent(new CustomEvent("map:requestBrowserState"));
     return () => window.removeEventListener("map:browserState", handler);
   }, []);
 
