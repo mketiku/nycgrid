@@ -14,6 +14,7 @@ Everything you need to get NycGrid running locally and in production.
 | MapTiler               | No — OpenFreeMap is default | Free tier         | [maptiler.md](./maptiler.md)                     |
 | Sentry                 | No — error monitoring       | Free tier         | [sentry.md](./sentry.md)                         |
 | Camera refresh bot     | No — weekly camera refresh  | Free (GitHub App) | [camera-refresh-bot.md](./camera-refresh-bot.md) |
+| CamSense model (HF)    | No setup — zero-config      | Free              | [camsense.md](./camsense.md)                     |
 | NOAA / NWS Weather     | No setup — zero-config      | Free              | —                                                |
 | Citibike GBFS          | No setup — zero-config      | Free              | —                                                |
 | NOAA Tides             | No setup — zero-config      | Free              | —                                                |

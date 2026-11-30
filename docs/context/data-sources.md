@@ -29,6 +29,14 @@ All external data sources used by NycGrid, with their terms of use and usage con
 
 ---
 
+## Hugging Face Hub and jsDelivr — CamSense model and runtime
+
+**Used by**: CamSense, only after a viewer turns it on. Model weights from `huggingface.co`, ONNX Runtime Web from a pinned jsDelivr path.  
+**Auth**: None.  
+**Terms**: public model; D-FINE is released under Apache-2.0 (confirm on the base model card). Inference runs in the viewer's browser on frames already on screen; no DOT imagery is sent anywhere. Details and ToS notes in [camsense.md](../setup/camsense.md).
+
+---
+
 ## NYC Open Data (Socrata) — Permitted Events
 
 **Dataset**: NYC Permitted Event Information (`tvpp-9vvx`)  
