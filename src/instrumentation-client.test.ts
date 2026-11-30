@@ -83,4 +83,18 @@ describe("instrumentation-client", () => {
       expect.objectContaining({ release: "nycgrid@0.1.1+326f3bb" })
     );
   });
+
+  // Preview visitors shouldn't see Sentry SDK debug logs in their console.
+  it.each([
+    ["development", true],
+    ["preview", false],
+    ["production", false],
+  ])("sets debug for %s to %s", async (environment, debug) => {
+    mockGetMonitoringPublicConfig.mockReturnValue({ enableSentry: true, environment });
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://example@o0.ingest.sentry.io/0");
+
+    await import("./instrumentation-client");
+
+    expect(mockSentryInit).toHaveBeenCalledWith(expect.objectContaining({ debug }));
+  });
 });

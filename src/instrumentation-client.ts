@@ -24,7 +24,7 @@ if (enableSentry && process.env.NEXT_PUBLIC_SENTRY_DSN) {
 
     maxBreadcrumbs: 50,
     attachStacktrace: true,
-    debug: environment !== "production",
+    debug: environment === "development",
 
     integrations: [
       Sentry.browserTracingIntegration(),

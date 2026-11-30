@@ -10,7 +10,7 @@ if (enableSentry && process.env.NEXT_PUBLIC_SENTRY_DSN) {
     // Same name next.config.ts gives the source-map upload.
     release: process.env.NEXT_PUBLIC_SENTRY_RELEASE,
     tracesSampleRate: process.env.CI || environment === "development" ? 0 : 0.1,
-    debug: environment !== "production",
+    debug: environment === "development",
 
     integrations: [Sentry.consoleLoggingIntegration({ levels: ["warn", "error"] })],
   });

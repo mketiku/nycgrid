@@ -19,6 +19,11 @@ const buildSha = resolveBuildSha(process.env, () =>
 const sentryRelease = buildSentryRelease(pkg.version, buildSha);
 const sentryEnabled = process.env.NEXT_PUBLIC_ENABLE_SENTRY === "true";
 
+if (sentryEnabled && process.env.VERCEL_ENV === "production" && buildSha === "unknown") {
+  // Without a commit, every production deploy would share one Sentry release.
+  console.warn(`[sentry] No commit SHA found; release will be "${sentryRelease}".`);
+}
+
 const nextConfig: NextConfig = {
   env: {
     // One release name for every runtime's Sentry.init and the upload below.
