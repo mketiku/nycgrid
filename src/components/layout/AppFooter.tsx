@@ -4,17 +4,8 @@ import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Coffee } from "lucide-react";
-import { useAppPathname } from "@/hooks/useAppPathname";
-
-const HIDDEN_ON = ["/", "/ambient", "/explore"];
 
 export function AppFooter() {
-  const pathname = useAppPathname();
-
-  if (HIDDEN_ON.some((route) => (route === "/" ? pathname === "/" : pathname.startsWith(route)))) {
-    return null;
-  }
-
   return (
     <footer className="border-t border-[var(--color-border)] px-4 sm:px-6 py-6">
       <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

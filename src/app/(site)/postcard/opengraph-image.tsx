@@ -1,4 +1,4 @@
-// src/app/postcard/opengraph-image.tsx
+// src/app/(site)/postcard/opengraph-image.tsx
 import { ImageResponse } from "next/og";
 import { FEATURED_CAMERAS } from "@/features/context/lib/featured-cameras";
 import { fetchWeather } from "@/features/context/lib/fetch-weather";

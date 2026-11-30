@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   Map,
@@ -17,7 +17,6 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { MOBILE_NAV_SAFE_HEIGHT_CLASS } from "@/components/layout/mobileNav";
-import { useAppPathname } from "@/hooks/useAppPathname";
 
 const NAV_LINKS = [
   { href: "/explore", label: "Explore" },
@@ -28,12 +27,10 @@ const NAV_LINKS = [
 ];
 
 export function AppNav() {
-  const pathname = useAppPathname();
+  const pathname = usePathname();
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const [isBrowserOpen, setIsBrowserOpen] = useState(false);
-  const isLanding = pathname === "/";
-  const isAmbient = pathname === "/ambient";
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -42,9 +39,6 @@ export function AppNav() {
     window.addEventListener("map:browserState", handler);
     return () => window.removeEventListener("map:browserState", handler);
   }, []);
-
-  // Don't show nav on landing or ambient (both have their own full-screen UI)
-  if (isLanding || isAmbient) return null;
 
   const handleCameraSearch = () => {
     if (pathname.startsWith("/explore")) {
@@ -212,7 +206,7 @@ function MobileNavItem({
   icon: React.ReactNode;
   label: string;
 }) {
-  const pathname = useAppPathname();
+  const pathname = usePathname();
   const active = pathname.startsWith(href);
 
   return (

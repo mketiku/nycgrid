@@ -25,24 +25,6 @@ describe("AppNav", () => {
     expect(screen.queryByRole("link", { name: "Photobooth" })).not.toBeInTheDocument();
   });
 
-  it("does not render on the landing page", () => {
-    mockUsePathname.mockReturnValue("/");
-
-    const { container } = render(<AppNav />);
-
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("does not render on the landing page when the server renders it as /index", () => {
-    // Next.js renders ISR regenerations of the root route with the pathname
-    // "/index"; the browser hydrates with "/". Both must render nothing.
-    mockUsePathname.mockReturnValue("/index");
-
-    const { container } = render(<AppNav />);
-
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it("uses a mobile-safe height contract for the persistent bottom nav", () => {
     mockUsePathname.mockReturnValue("/collections");
 
