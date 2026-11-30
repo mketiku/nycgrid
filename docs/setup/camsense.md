@@ -13,10 +13,10 @@ CamSense never fetches a frame itself. It adds **no requests to NYC DOT, no prox
 
 ## External resources
 
-| Resource                   | Host                                                   | When fetched                          | Size                                                        |
-| -------------------------- | ------------------------------------------------------ | ------------------------------------- | ----------------------------------------------------------- |
-| Model weights              | Hugging Face Hub (`huggingface.co`, CDN on `*.hf.co`)  | First time a viewer turns CamSense on | 4.5 MB int8 (WASM), 7.9 MB fp16 or 15.3 MB fp32 (WebGPU)    |
-| ONNX Runtime Web (JS+WASM) | jsDelivr, pinned to `ORT_WASM_CDN` in `src/lib/assets/cdn.ts` | Same                           | ~27 MB WASM before compression                              |
+| Resource                   | Host                                                          | When fetched                          | Size                                                     |
+| -------------------------- | ------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
+| Model weights              | Hugging Face Hub (`huggingface.co`, CDN on `*.hf.co`)         | First time a viewer turns CamSense on | 4.5 MB int8 (WASM), 7.9 MB fp16 or 15.3 MB fp32 (WebGPU) |
+| ONNX Runtime Web (JS+WASM) | jsDelivr, pinned to `ORT_WASM_CDN` in `src/lib/assets/cdn.ts` | Same                                  | ~27 MB WASM before compression                           |
 
 Both are cached by the browser after the first load (Transformers.js uses Cache Storage for the model).
 
@@ -44,12 +44,12 @@ Both are cached by the browser after the first load (Transformers.js uses Cache 
 
 ## Failure modes
 
-| Failure                              | What the viewer sees                                       |
-| ------------------------------------ | ---------------------------------------------------------- |
-| No WebGPU                            | Falls back to WASM; status line shows "WASM"               |
-| Model or runtime download blocked    | "CamSense couldn't run here: …"; the live feed is unaffected |
-| Camera offline or frame fails        | No new counts; last counts stay until the next frame       |
-| Switching cameras                    | Counts reset; a result still in flight is ignored          |
+| Failure                           | What the viewer sees                                         |
+| --------------------------------- | ------------------------------------------------------------ |
+| No WebGPU                         | Falls back to WASM; status line shows "WASM"                 |
+| Model or runtime download blocked | "CamSense couldn't run here: …"; the live feed is unaffected |
+| Camera offline or frame fails     | No new counts; last counts stay until the next frame         |
+| Switching cameras                 | Counts reset; a result still in flight is ignored            |
 
 ## Cost
 

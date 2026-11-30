@@ -40,7 +40,9 @@ describe("useCamSense", () => {
   };
 
   beforeEach(() => {
-    globalThis.createImageBitmap = vi.fn(async () => ({ close: vi.fn() }) as unknown as ImageBitmap);
+    globalThis.createImageBitmap = vi.fn(
+      async () => ({ close: vi.fn() }) as unknown as ImageBitmap
+    );
   });
 
   it("starts off and creates no worker until enabled", () => {
@@ -66,7 +68,9 @@ describe("useCamSense", () => {
 
   it("analyses the latest frame once the model is ready", async () => {
     const { result } = renderHook(() => useCamSense("cam-1", { createWorker }));
-    act(() => result.current.analyze(img()));
+    act(() => {
+      void result.current.analyze(img());
+    });
     act(() => result.current.enable());
     await act(async () => worker.emit({ type: "ready", device: "wasm" }));
     const detect = worker.sent.find((m) => m.type === "detect");

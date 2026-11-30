@@ -55,7 +55,10 @@ function defaultCreateWorker(): Worker {
  * Runs on-device object detection on camera frames the page has already loaded.
  * It never fetches frames itself, so it adds no load on NYC DOT or on our proxy.
  */
-export function useCamSense(cameraId: string, { createWorker = defaultCreateWorker }: Options = {}) {
+export function useCamSense(
+  cameraId: string,
+  { createWorker = defaultCreateWorker }: Options = {}
+) {
   const [state, setState] = useState<CamSenseState>(INITIAL);
   const workerRef = useRef<Worker | null>(null);
   const historyRef = useRef<Counts[]>([]);

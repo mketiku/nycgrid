@@ -60,7 +60,9 @@ describe("security headers", () => {
     it("allows ONNX Runtime only from its pinned jsDelivr path", () => {
       expect(directiveValue(prodCSP, "script-src")).toContain(ORT_WASM_CDN);
       expect(directiveValue(prodCSP, "connect-src")).toContain(ORT_WASM_CDN);
-      expect(directiveValue(prodCSP, "script-src")).not.toMatch(/https:\/\/cdn\.jsdelivr\.net\/npm\/(\s|$)/);
+      expect(directiveValue(prodCSP, "script-src")).not.toMatch(
+        /https:\/\/cdn\.jsdelivr\.net\/npm\/(\s|$)/
+      );
     });
 
     it("lets CamSense download model weights from the Hugging Face Hub", () => {
