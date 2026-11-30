@@ -7,7 +7,7 @@ CamSense counts **people, bikes and buses** on a camera's live frame, in the vie
 1. The camera page already loads a DOT frame every 15s through `/api/camera-image/[id]` (same-origin, so the canvas isn't tainted).
 2. When CamSense is on, each loaded frame is turned into an `ImageBitmap` and transferred to a Web Worker (`src/features/camsense/camsense.worker.ts`).
 3. The worker runs **D-FINE small** (COCO) through **Transformers.js**, on **WebGPU** where the browser has it and **WASM** otherwise.
-4. The worker returns labelled boxes. `lib/counts.ts` keeps person, bicycle and bus above 0.3 confidence (DOT frames are small and dark, so real people often score 0.3–0.5) and shows the median over the last 4 frames (about a minute).
+4. The worker returns labelled boxes. `lib/counts.ts` keeps person and bicycle above 0.3 and bus above 0.5 confidence, drops duplicate boxes of the same class, (DOT frames are small and dark, so real people often score 0.3–0.5) and shows the median over the last 4 frames (about a minute).
 
 CamSense never fetches a frame itself. It adds **no requests to NYC DOT, no proxy calls and no server compute**.
 
