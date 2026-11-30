@@ -10,6 +10,7 @@ import {
 } from "./lib/counts";
 import type { Counts, Detection } from "./lib/counts";
 import type { DetectorDevice, FromWorker, ToWorker } from "./lib/protocol";
+import { precisionFromSearch } from "./lib/model";
 
 export type CamSenseStatus = "off" | "loading" | "ready" | "error";
 
@@ -134,7 +135,8 @@ export function useCamSense(
     if (!worker) return;
     workerRef.current = worker;
     worker.addEventListener("message", handleMessage);
-    const msg: ToWorker = { type: "init" };
+    const precision = precisionFromSearch(window.location.search);
+    const msg: ToWorker = precision ? { type: "init", precision } : { type: "init" };
     worker.postMessage(msg);
     return () => {
       worker.removeEventListener("message", handleMessage);

@@ -6,7 +6,7 @@
 // Hugging Face Hub and kept in the browser's Cache Storage after that.
 
 import type { ObjectDetectionPipeline, ProgressInfo, DataType } from "@huggingface/transformers";
-import type { FromWorker, ToWorker, DetectorDevice } from "./lib/protocol";
+import type { FromWorker, ToWorker, DetectorDevice, GpuPrecision } from "./lib/protocol";
 import type { Detection } from "./lib/counts";
 import { MODEL_ID } from "./lib/model";
 
@@ -45,14 +45,17 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function pickDevice(): Promise<{ device: DetectorDevice; dtype: DataType }> {
+async function pickDevice(
+  precision?: GpuPrecision
+): Promise<{ device: DetectorDevice; dtype: DataType }> {
   const gpu = (navigator as Navigator & { gpu?: GpuLike }).gpu;
   if (gpu) {
     try {
       const adapter = await gpu.requestAdapter();
       if (adapter) {
         // fp16 halves the download and runs faster where the GPU supports it.
-        return { device: "webgpu", dtype: adapter.features.has("shader-f16") ? "fp16" : "fp32" };
+        const f16 = adapter.features.has("shader-f16") && precision !== "fp32";
+        return { device: "webgpu", dtype: f16 ? "fp16" : "fp32" };
       }
     } catch {
       // fall through to WASM
@@ -61,7 +64,7 @@ async function pickDevice(): Promise<{ device: DetectorDevice; dtype: DataType }
   return { device: "wasm", dtype: "q8" };
 }
 
-function load(): Promise<Loaded> {
+function load(precision?: GpuPrecision): Promise<Loaded> {
   loading ??= (async () => {
     // Dynamic import keeps the library and its WASM runtime out of every
     // bundle except this worker's, and only for viewers who turn CamSense on.
@@ -71,7 +74,7 @@ function load(): Promise<Loaded> {
     // than re-wrapping it as a blob: script, so the CSP needs no blob: in script-src.
     env.useWasmCache = false;
 
-    const { device, dtype } = await pickDevice();
+    const { device, dtype } = await pickDevice(precision);
     const detector = (await pipeline("object-detection", MODEL_ID, {
       device,
       dtype,
@@ -119,7 +122,7 @@ async function detect(id: number, bitmap: ImageBitmap) {
 ctx.addEventListener("message", (event: MessageEvent<ToWorker>) => {
   const msg = event.data;
   if (msg.type === "init") {
-    load().catch((error: unknown) => {
+    load(msg.precision).catch((error: unknown) => {
       loading = null;
       post({ type: "error", message: errorMessage(error) });
     });

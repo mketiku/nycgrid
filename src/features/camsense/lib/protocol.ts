@@ -6,7 +6,11 @@ import type { Detection } from "./counts";
 
 export type DetectorDevice = "webgpu" | "wasm";
 
-export type ToWorker = { type: "init" } | { type: "detect"; id: number; bitmap: ImageBitmap };
+/** Weight precision on WebGPU. WASM always uses int8. */
+export type GpuPrecision = "fp32" | "fp16";
+
+export type ToWorker =
+  { type: "init"; precision?: GpuPrecision } | { type: "detect"; id: number; bitmap: ImageBitmap };
 
 export type FromWorker =
   | { type: "loading"; progress: number }
