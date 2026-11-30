@@ -33,6 +33,19 @@ if (typeof window !== "undefined") {
   });
 }
 
+// happy-dom 21 rejects Animation.finished on cancel() without marking the promise as
+// handled, unlike browsers (the Web Animations spec marks it handled). Motion cancels
+// running animations on unmount and never awaits `finished`, so each cancel surfaced as
+// an unhandled AbortError that failed the run. Mark the promise handled before cancelling.
+if (typeof window !== "undefined" && typeof window.Animation === "function") {
+  const animationProto = window.Animation.prototype;
+  const originalCancel = animationProto.cancel;
+  animationProto.cancel = function cancel(this: Animation) {
+    this.finished.catch(() => {});
+    return originalCancel.call(this);
+  };
+}
+
 vi.mock("@vercel/analytics/next", () => ({
   Analytics: () => null,
 }));

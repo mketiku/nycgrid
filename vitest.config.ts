@@ -22,6 +22,20 @@ const integrationFiles: string[] = [
 // Pure-logic lib tests inside feature directories — run in the unit project (no DOM needed)
 const featureLibUnitGlobs = ["src/features/**/lib/*.test.ts"];
 
+// Keep happy-dom from following links or opening popups for real. Since happy-dom 21,
+// clicking a target="_blank" link loads the page over the network.
+const happyDOMOptions = {
+  happyDOM: {
+    settings: {
+      navigation: {
+        disableMainFrameNavigation: true,
+        disableChildFrameNavigation: true,
+        disableChildPageNavigation: true,
+      },
+    },
+  },
+};
+
 const componentGlobs = [
   "src/app/**/*.test.{ts,tsx}",
   "src/features/**/*.test.{ts,tsx}",
@@ -61,6 +75,7 @@ export default defineConfig({
         test: {
           name: "component",
           environment: "happy-dom",
+          environmentOptions: happyDOMOptions,
           include: componentGlobs,
           exclude: [...integrationFiles, ...featureLibUnitGlobs],
           setupFiles: ["src/test/setup.ts"],
@@ -72,6 +87,7 @@ export default defineConfig({
         test: {
           name: "integration",
           environment: "happy-dom",
+          environmentOptions: happyDOMOptions,
           include: integrationFiles,
           setupFiles: ["src/test/msw-setup.ts"],
         },
