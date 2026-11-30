@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Coffee } from "lucide-react";
+import { useAppPathname } from "@/hooks/useAppPathname";
 
 const HIDDEN_ON = ["/", "/ambient", "/explore"];
 
 export function AppFooter() {
-  const pathname = usePathname() ?? "";
+  const pathname = useAppPathname();
 
   if (HIDDEN_ON.some((route) => (route === "/" ? pathname === "/" : pathname.startsWith(route)))) {
     return null;

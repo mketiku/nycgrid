@@ -20,6 +20,14 @@ describe("AppFooter", () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it("returns null on the landing page when the server renders it as /index", () => {
+    // Next.js renders ISR regenerations of the root route with the pathname
+    // "/index"; the browser hydrates with "/". Both must render nothing.
+    vi.mocked(usePathname).mockReturnValue("/index");
+    const { container } = render(<AppFooter />);
+    expect(container.firstChild).toBeNull();
+  });
+
   it("returns null when path starts with a hidden route", () => {
     vi.mocked(usePathname).mockReturnValue("/ambient/player");
     const { container } = render(<AppFooter />);

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Home,
   Map,
@@ -17,6 +17,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { MOBILE_NAV_SAFE_HEIGHT_CLASS } from "@/components/layout/mobileNav";
+import { useAppPathname } from "@/hooks/useAppPathname";
 
 const NAV_LINKS = [
   { href: "/explore", label: "Explore" },
@@ -27,7 +28,7 @@ const NAV_LINKS = [
 ];
 
 export function AppNav() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const [isBrowserOpen, setIsBrowserOpen] = useState(false);
@@ -211,7 +212,7 @@ function MobileNavItem({
   icon: React.ReactNode;
   label: string;
 }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const active = pathname.startsWith(href);
 
   return (
