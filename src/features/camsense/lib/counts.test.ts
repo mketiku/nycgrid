@@ -25,6 +25,11 @@ describe("keepCounted", () => {
   it("treats the threshold as inclusive", () => {
     expect(keepCounted([det("bus", 0.5)], 0.5)).toHaveLength(1);
   });
+
+  it("keeps the low-confidence people that small night frames produce by default", () => {
+    const kept = keepCounted([det("person", 0.33), det("person", 0.45), det("person", 0.25)]);
+    expect(kept.map((d) => d.score)).toEqual([0.33, 0.45]);
+  });
 });
 
 describe("countDetections", () => {

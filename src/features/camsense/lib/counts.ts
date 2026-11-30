@@ -22,8 +22,11 @@ export type Counts = Record<CountedClass, number>;
 
 export const EMPTY_COUNTS: Counts = { person: 0, bicycle: 0, bus: 0 };
 
-/** Default confidence floor. Traffic-cam frames are small and noisy; 0.5 keeps false positives low. */
-export const MIN_SCORE = 0.5;
+/**
+ * Default confidence floor. DOT frames are 352×240 and often at night, so real
+ * people score 0.3–0.5 (seen in Chrome on 8th Ave @ 33rd St); 0.5 missed most of them.
+ */
+export const MIN_SCORE = 0.3;
 
 /** Frames kept for smoothing. At one frame per 15s this is the last minute. */
 export const HISTORY_SIZE = 4;
