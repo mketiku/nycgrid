@@ -31,6 +31,8 @@ SENTRY_PROJECT=nycgrid
 SENTRY_AUTH_TOKEN=<from Settings → Auth Tokens, scope: project:releases>
 ```
 
+`SENTRY_PROJECT` defaults to `nycgrid` in `next.config.ts`; that project must exist in the `mketiku` org before uploads can succeed. Without `SENTRY_AUTH_TOKEN` the build only warns and uploads nothing (source maps are still deleted from the output).
+
 These three are already listed in [`vercel.md`](./vercel.md)'s environment variable table.
 
 ---
@@ -38,9 +40,9 @@ These three are already listed in [`vercel.md`](./vercel.md)'s environment varia
 ## 3. How it works
 
 - **Single choke point**: all app code reports through `captureAppError()` / `captureAppWarning()` in `src/lib/monitoring/sentry.ts` — never `Sentry.captureException` directly. This is enforced by the `local/no-direct-sentry-capture` ESLint rule. `normalizeError()` coerces non-`Error` values (DOM Events, `{message, code}`-shaped objects, strings, `undefined`) into titled Errors so Sentry can group them — raw values otherwise produce untitled, ungroupable "Object/Event captured as exception" noise.
-- **Environment resolution**: `NEXT_PUBLIC_APP_ENV` → `VERCEL_ENV` → `NODE_ENV`, so events are tagged `development`/`preview`/`production` without a separate `SENTRY_ENV` variable.
+- **Environment resolution**: `NEXT_PUBLIC_APP_ENV` → `NEXT_PUBLIC_VERCEL_ENV` → `VERCEL_ENV` → `NODE_ENV`, so events are tagged `development`/`preview`/`production` without a separate `SENTRY_ENV` variable. Browser bundles can't read `VERCEL_ENV`, so `next.config.ts` copies it into `NEXT_PUBLIC_VERCEL_ENV` at build time; without that, preview deployments' browser events were tagged `production`.
 - **No tunnel**: client events post straight to the DSN host, so `connect-src` in `src/lib/security/headers.ts` allows `*.ingest.sentry.io` and `*.ingest.us.sentry.io`. `next.config.ts` sets `tunnelRoute: false`; on `@sentry/nextjs` 11 an unset value generates a `/sentry-tunnel` function on Vercel builds, which on oruko held each request open until `maxDuration`. Some ad-blocked browser events are lost; that's the accepted trade-off.
-- **Release tracking**: every event is tagged with `${package.json version}+${git short SHA}`, so a spike can be traced to the deploy that caused it. Releases are only created for production deploys (`VERCEL_ENV === "production"`) — preview releases would be throwaway noise.
+- **Release tracking**: every event is tagged with `nycgrid@${package.json version}+${short SHA}` (built in `src/lib/monitoring/buildRelease.ts`), so a spike can be traced to the deploy that caused it. `next.config.ts` passes the same name to the source-map upload and to every runtime's `Sentry.init` through `NEXT_PUBLIC_SENTRY_RELEASE`. The SHA comes from `VERCEL_GIT_COMMIT_SHA` (Vercel builds have no `.git`), then `GITHUB_SHA`, then local `git`. The `nycgrid@` prefix is there because Sentry releases are global to the organization. Releases are only created for production deploys with Sentry enabled — preview releases would be throwaway noise.
 - **Source maps**: uploaded at build time, then deleted from the deployed output (`deleteSourcemapsAfterUpload: true`) so original source isn't publicly fetchable. Upload is skipped entirely when `NEXT_PUBLIC_ENABLE_SENTRY` isn't `"true"`.
 
 ---

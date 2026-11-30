@@ -67,4 +67,20 @@ describe("instrumentation-client", () => {
       })
     );
   });
+
+  // The release must be the exact name next.config.ts gives the source-map upload.
+  it("uses the build's NEXT_PUBLIC_SENTRY_RELEASE as the release", async () => {
+    mockGetMonitoringPublicConfig.mockReturnValue({
+      enableSentry: true,
+      environment: "production",
+    });
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://example@o0.ingest.sentry.io/0");
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_RELEASE", "nycgrid@0.1.1+326f3bb");
+
+    await import("./instrumentation-client");
+
+    expect(mockSentryInit).toHaveBeenCalledWith(
+      expect.objectContaining({ release: "nycgrid@0.1.1+326f3bb" })
+    );
+  });
 });

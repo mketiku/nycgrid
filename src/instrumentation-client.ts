@@ -9,7 +9,8 @@ if (enableSentry && process.env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     environment,
-    release: `${process.env.NEXT_PUBLIC_APP_VERSION}+${process.env.NEXT_PUBLIC_APP_BUILD_SHA}`,
+    // Same name next.config.ts gives the source-map upload.
+    release: process.env.NEXT_PUBLIC_SENTRY_RELEASE,
 
     tracesSampleRate: process.env.CI || environment === "development" ? 0 : 0.1,
 
