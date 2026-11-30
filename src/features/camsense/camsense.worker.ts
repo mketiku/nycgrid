@@ -1,8 +1,8 @@
 // CamSense detector worker. Runs the object-detection model off the main
 // thread so the map and live feed stay smooth while a frame is analysed.
 //
-// Model: D-FINE nano (COCO), ONNX export from onnx-community. About 4.5 MB
-// int8 on WASM, 8 MB fp16 or 15 MB fp32 on WebGPU. Downloaded once from the
+// Model: D-FINE small (COCO), ONNX export from onnx-community. About 11 MB
+// int8 on WASM, 21 MB fp16 or 42 MB fp32 on WebGPU. Downloaded once from the
 // Hugging Face Hub and kept in the browser's Cache Storage after that.
 
 import type { ObjectDetectionPipeline, ProgressInfo, DataType } from "@huggingface/transformers";
