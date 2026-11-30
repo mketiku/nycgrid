@@ -127,28 +127,35 @@ export function useCamSense(
     [runDetect]
   );
 
-  const stop = useCallback(() => {
-    workerRef.current?.terminate();
-    workerRef.current = null;
-    readyRef.current = false;
-    busyRef.current = false;
-    historyRef.current = [];
-  }, []);
+  // The worker lives in state so its listener is set up and torn down by an effect.
+  const [worker, setWorker] = useState<Worker | null>(null);
 
-  const enable = useCallback(() => {
-    if (workerRef.current) return;
-    const worker = createWorker();
-    worker.addEventListener("message", handleMessage);
+  useEffect(() => {
+    if (!worker) return;
     workerRef.current = worker;
-    setState({ ...INITIAL, status: "loading" });
+    worker.addEventListener("message", handleMessage);
     const msg: ToWorker = { type: "init" };
     worker.postMessage(msg);
-  }, [createWorker, handleMessage]);
+    return () => {
+      worker.removeEventListener("message", handleMessage);
+      worker.terminate();
+      workerRef.current = null;
+      readyRef.current = false;
+      busyRef.current = false;
+      historyRef.current = [];
+    };
+  }, [worker, handleMessage]);
+
+  const enable = useCallback(() => {
+    if (worker) return;
+    setState({ ...INITIAL, status: "loading" });
+    setWorker(createWorker());
+  }, [worker, createWorker]);
 
   const disable = useCallback(() => {
-    stop();
+    setWorker(null);
     setState(INITIAL);
-  }, [stop]);
+  }, []);
 
   const analyze = useCallback(
     (img: HTMLImageElement) => {
@@ -176,8 +183,6 @@ export function useCamSense(
     lastImageRef.current = null;
     minIdRef.current = nextIdRef.current;
   }, [cameraId]);
-
-  useEffect(() => stop, [stop]);
 
   return { ...state, enable, disable, analyze };
 }
