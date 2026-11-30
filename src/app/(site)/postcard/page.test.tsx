@@ -1,4 +1,4 @@
-// src/app/postcard/page.test.tsx
+// src/app/(site)/postcard/page.test.tsx
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/context/lib/fetch-weather", () => ({

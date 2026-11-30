@@ -28,7 +28,7 @@ vi.mock("@/features/map/PersistentMap", () => ({
 }));
 
 describe("RootLayout", () => {
-  it("renders navigation, skip link, footer, and shell clearance around route content", () => {
+  it("renders the skip link and route content, and leaves the nav and footer to the route group layouts", () => {
     render(
       <RootLayout>
         <div>Child content</div>
@@ -37,13 +37,8 @@ describe("RootLayout", () => {
 
     expect(document.documentElement.lang).toBe("en");
     expect(screen.getByText("Skip to content")).toBeInTheDocument();
-    expect(screen.getByTestId("app-nav")).toBeInTheDocument();
     expect(screen.getByText("Child content")).toBeInTheDocument();
-    expect(document.getElementById("main-content")).toBeTruthy();
-    expect(screen.getByTestId("app-shell-footer")).toHaveClass(
-      "pb-[calc(3.5rem+env(safe-area-inset-bottom))]",
-      "empty:hidden"
-    );
-    expect(screen.getByTestId("app-footer")).toBeInTheDocument();
+    expect(screen.queryByTestId("app-nav")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("app-footer")).not.toBeInTheDocument();
   });
 });

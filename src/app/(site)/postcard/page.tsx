@@ -1,4 +1,4 @@
-// src/app/postcard/page.tsx
+// src/app/(site)/postcard/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";

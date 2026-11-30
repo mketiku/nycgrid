@@ -1,36 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AppFooter } from "./AppFooter";
-import { usePathname } from "next/navigation";
-
-vi.mock("next/navigation", () => ({
-  usePathname: vi.fn(),
-}));
 
 describe("AppFooter", () => {
-  it("renders when not on a hidden route", () => {
-    vi.mocked(usePathname).mockReturnValue("/about");
+  it("renders the footer wherever a layout places it", () => {
     const { container } = render(<AppFooter />);
     expect(container.firstChild).not.toBeNull();
   });
 
-  it("returns null when on a hidden route", () => {
-    vi.mocked(usePathname).mockReturnValue("/");
-    const { container } = render(<AppFooter />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("returns null when path starts with a hidden route", () => {
-    vi.mocked(usePathname).mockReturnValue("/ambient/player");
-    const { container } = render(<AppFooter />);
-    expect(container.firstChild).toBeNull();
-  });
-
   describe("footer links", () => {
-    beforeEach(() => {
-      vi.mocked(usePathname).mockReturnValue("/camera/1");
-    });
-
     it("renders the About link", () => {
       render(<AppFooter />);
       expect(screen.getByRole("link", { name: /About/i })).toBeDefined();
@@ -58,10 +36,6 @@ describe("AppFooter", () => {
   });
 
   describe("ComplaintDropdown", () => {
-    beforeEach(() => {
-      vi.mocked(usePathname).mockReturnValue("/camera/1");
-    });
-
     it("shows 'File a complaint' toggle button", () => {
       render(<AppFooter />);
       expect(screen.getByRole("button", { name: /File a complaint/i })).toBeDefined();

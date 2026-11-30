@@ -31,19 +31,17 @@ export function AppNav() {
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const [isBrowserOpen, setIsBrowserOpen] = useState(false);
-  const isLanding = pathname === "/";
-  const isAmbient = pathname === "/ambient";
 
   useEffect(() => {
     const handler = (e: Event) => {
       setIsBrowserOpen((e as CustomEvent<{ open: boolean }>).detail.open);
     };
     window.addEventListener("map:browserState", handler);
+    // The nav remounts when the route group changes, so ask the map where the
+    // camera browser stands instead of assuming it is closed.
+    window.dispatchEvent(new CustomEvent("map:requestBrowserState"));
     return () => window.removeEventListener("map:browserState", handler);
   }, []);
-
-  // Don't show nav on landing or ambient (both have their own full-screen UI)
-  if (isLanding || isAmbient) return null;
 
   const handleCameraSearch = () => {
     if (pathname.startsWith("/explore")) {

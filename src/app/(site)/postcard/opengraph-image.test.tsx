@@ -1,4 +1,4 @@
-// src/app/postcard/opengraph-image.test.tsx
+// src/app/(site)/postcard/opengraph-image.test.tsx
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 const { mockImageResponse } = vi.hoisted(() => ({ mockImageResponse: vi.fn() }));

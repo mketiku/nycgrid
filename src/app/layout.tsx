@@ -3,9 +3,6 @@ import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import { QueryProvider } from "@/components/QueryProvider";
-import { AppNav } from "@/components/layout/AppNav";
-import { AppFooter } from "@/components/layout/AppFooter";
-import { MOBILE_NAV_CLEARANCE_CLASS } from "@/components/layout/mobileNav";
 import { PersistentMap } from "@/features/map/PersistentMap";
 import { ChickenWingProvider } from "@/features/chicken-wings";
 import { Analytics } from "@vercel/analytics/next";
@@ -79,16 +76,8 @@ export default function RootLayout({
               <PersistentMap />
               <ChickenWingProvider />
               <Analytics />
-              <AppNav />
-              <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
-                {children}
-              </div>
-              <div
-                data-testid="app-shell-footer"
-                className={`empty:hidden desktop-layout:pb-0 ${MOBILE_NAV_CLEARANCE_CLASS}`}
-              >
-                <AppFooter />
-              </div>
+              {/* Nav, footer and the skip-link target come from the route group layouts. */}
+              {children}
             </ThemeProvider>
           </PostHogProvider>
         </QueryProvider>
