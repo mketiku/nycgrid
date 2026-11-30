@@ -31,9 +31,9 @@ describe("keepCounted", () => {
     expect(keepCounted([det("person", 0.5)], 0.5)).toHaveLength(1);
   });
 
-  it("keeps the low-confidence people that small night frames produce by default", () => {
-    const kept = keepCounted([det("person", 0.33), det("person", 0.45), det("person", 0.25)]);
-    expect(kept.map((d) => d.score).sort()).toEqual([0.33, 0.45]);
+  it("keeps the mid-confidence people that small night frames produce by default", () => {
+    const kept = keepCounted([det("person", 0.42), det("person", 0.48), det("person", 0.35)]);
+    expect(kept.map((d) => d.score).sort()).toEqual([0.42, 0.48]);
   });
 
   it("needs more confidence for a bus than for a person", () => {

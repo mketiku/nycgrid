@@ -2,7 +2,7 @@
 // thread so the map and live feed stay smooth while a frame is analysed.
 //
 // Model: D-FINE small (COCO), ONNX export from onnx-community. About 11 MB
-// int8 on WASM, 21 MB fp16 or 42 MB fp32 on WebGPU. Downloaded once from the
+// int8 on WASM, 42 MB fp32 on WebGPU (21 MB fp16 with ?camsense-precision=fp16). Downloaded once from the
 // Hugging Face Hub and kept in the browser's Cache Storage after that.
 
 import type { ObjectDetectionPipeline, ProgressInfo, DataType } from "@huggingface/transformers";
@@ -53,8 +53,10 @@ async function pickDevice(
     try {
       const adapter = await gpu.requestAdapter();
       if (adapter) {
-        // fp16 halves the download and runs faster where the GPU supports it.
-        const f16 = adapter.features.has("shader-f16") && precision !== "fp32";
+        // fp32 by default: on night DOT frames fp16 scored traffic lights and shop
+        // windows as people far more often, at about the same speed. fp16 halves
+        // the download, so it stays available for comparison.
+        const f16 = adapter.features.has("shader-f16") && precision === "fp16";
         return { device: "webgpu", dtype: f16 ? "fp16" : "fp32" };
       }
     } catch {

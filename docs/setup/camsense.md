@@ -7,16 +7,16 @@ CamSense counts **people, bikes and buses** on a camera's live frame, in the vie
 1. The camera page already loads a DOT frame every 15s through `/api/camera-image/[id]` (same-origin, so the canvas isn't tainted).
 2. When CamSense is on, each loaded frame is turned into an `ImageBitmap` and transferred to a Web Worker (`src/features/camsense/camsense.worker.ts`).
 3. The worker runs **D-FINE small** (COCO) through **Transformers.js**, on **WebGPU** where the browser has it and **WASM** otherwise.
-4. The worker returns labelled boxes. `lib/counts.ts` keeps person and bicycle above 0.3 confidence (DOT frames are small and dark, so real people often score 0.3–0.5) and bus above 0.5, drops duplicate boxes of the same class, and shows the median over the last 4 frames (about a minute).
+4. The worker returns labelled boxes. `lib/counts.ts` keeps person and bicycle at 0.4 confidence or more (DOT frames are small and dark, so real people often score 0.4–0.5; 0.3 counted traffic lights) and bus above 0.5, drops duplicate boxes of the same class, and shows the median over the last 4 frames (about a minute).
 
 CamSense never fetches a frame itself. It adds **no requests to NYC DOT, no proxy calls and no server compute**.
 
 ## External resources
 
-| Resource                   | Host                                                          | When fetched                          | Size                                                     |
-| -------------------------- | ------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
-| Model weights              | Hugging Face Hub (`huggingface.co`, CDN on `*.hf.co`)         | First time a viewer turns CamSense on | 11.2 MB int8 (WASM), 21 MB fp16 or 41.5 MB fp32 (WebGPU) |
-| ONNX Runtime Web (JS+WASM) | jsDelivr, pinned to `ORT_WASM_CDN` in `src/lib/assets/cdn.ts` | Same                                  | ~27 MB WASM before compression                           |
+| Resource                   | Host                                                          | When fetched                          | Size                                                                                   |
+| -------------------------- | ------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
+| Model weights              | Hugging Face Hub (`huggingface.co`, CDN on `*.hf.co`)         | First time a viewer turns CamSense on | 11.2 MB int8 (WASM), 41.5 MB fp32 (WebGPU; 21 MB fp16 with `?camsense-precision=fp16`) |
+| ONNX Runtime Web (JS+WASM) | jsDelivr, pinned to `ORT_WASM_CDN` in `src/lib/assets/cdn.ts` | Same                                  | ~27 MB WASM before compression                                                         |
 
 Both are cached by the browser after the first load (Transformers.js uses Cache Storage for the model).
 

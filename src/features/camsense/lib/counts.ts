@@ -23,10 +23,13 @@ export type Counts = Record<CountedClass, number>;
 export const EMPTY_COUNTS: Counts = { person: 0, bicycle: 0, bus: 0 };
 
 /**
- * Default confidence floor. DOT frames are 352×240 and often at night, so real
- * people score 0.3–0.5 (seen in Chrome on 8th Ave @ 33rd St); 0.5 missed most of them.
+ * Default confidence floor, tuned in Chrome on D-FINE small fp32 at night. DOT
+ * frames are 352×240, so real people often score 0.4–0.5. At 0.3, traffic lights
+ * and shop windows on 5 Ave @ 34 St counted as people; at 0.5, busy corners lost
+ * a third of their people. 0.4 got a quiet corner right (7 of about 7) and most
+ * of a busy one (14 of about 17).
  */
-export const MIN_SCORE = 0.3;
+export const MIN_SCORE = 0.4;
 
 /** Frames kept for smoothing. At one frame per 15s this is the last minute. */
 export const HISTORY_SIZE = 4;
