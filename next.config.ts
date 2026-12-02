@@ -2,22 +2,34 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
+import { buildSentryRelease, resolveBuildSha } from "./src/lib/monitoring/buildRelease";
 import { SECURITY_HEADERS } from "./src/lib/security/headers";
 
 const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf-8"));
 
-let buildSha = "unknown";
-try {
-  buildSha = execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
-} catch {
-  // git not available (e.g. Docker build without .git context)
+// Vercel builds have no .git directory, so this prefers VERCEL_GIT_COMMIT_SHA
+// and only asks git locally.
+const buildSha = resolveBuildSha(process.env, () =>
+  execSync("git rev-parse --short HEAD", {
+    encoding: "utf-8",
+    stdio: ["ignore", "pipe", "ignore"],
+  })
+);
+const sentryRelease = buildSentryRelease(pkg.version, buildSha);
+const sentryEnabled = process.env.NEXT_PUBLIC_ENABLE_SENTRY === "true";
+
+if (sentryEnabled && process.env.VERCEL_ENV === "production" && buildSha === "unknown") {
+  // Without a commit, every production deploy would share one Sentry release.
+  console.warn(`[sentry] No commit SHA found; release will be "${sentryRelease}".`);
 }
 
 const nextConfig: NextConfig = {
   env: {
-    NEXT_PUBLIC_APP_VERSION: pkg.version,
-    NEXT_PUBLIC_APP_BUILD_SHA: buildSha,
+    // One release name for every runtime's Sentry.init and the upload below.
+    NEXT_PUBLIC_SENTRY_RELEASE: sentryRelease,
+    // Browser bundles can't read VERCEL_ENV, so Sentry's environment needs this copy.
+    NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "",
   },
   experimental: {
     // `typescript` is aliased to the TS 6 compat package (only ships `tsc6`) so
@@ -59,11 +71,11 @@ export default withSentryConfig(nextConfig, {
   // Disable SDK telemetry
   telemetry: false,
 
-  // Only create Sentry releases for production deployments — preview
-  // deployments are throwaway and should not pollute the release timeline.
+  // Only create Sentry releases for production deployments with Sentry on —
+  // preview deployments are throwaway and should not pollute the release timeline.
   release: {
-    name: `${pkg.version}+${buildSha}`,
-    create: process.env.VERCEL_ENV === "production",
+    name: sentryRelease,
+    create: sentryEnabled && process.env.VERCEL_ENV === "production",
   },
 
   // Include Next.js-internal code and code from dependencies when uploading source maps
@@ -72,7 +84,7 @@ export default withSentryConfig(nextConfig, {
   // Only upload source maps if Sentry is enabled, and delete them from the
   // build output afterward so they aren't publicly fetchable.
   sourcemaps: {
-    disable: process.env.NEXT_PUBLIC_ENABLE_SENTRY !== "true",
+    disable: !sentryEnabled,
     deleteSourcemapsAfterUpload: true,
   },
 

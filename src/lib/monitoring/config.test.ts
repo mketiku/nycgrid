@@ -1,11 +1,34 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getMonitoringPublicConfig, resolveMonitoringEnvironment } from "./config";
+
+beforeEach(() => {
+  // Vercel builds expose NEXT_PUBLIC_VERCEL_ENV; blank it so the host can't decide these tests.
+  vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
 describe("resolveMonitoringEnvironment", () => {
+  // Regression: browser bundles only see NEXT_PUBLIC_* values, so VERCEL_ENV is
+  // undefined there and preview deployments reported as "production".
+  it("uses NEXT_PUBLIC_VERCEL_ENV when VERCEL_ENV is not visible (browser bundle)", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", undefined);
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+    vi.stubEnv("VERCEL_ENV", undefined);
+    vi.stubEnv("NODE_ENV", "production");
+
+    expect(resolveMonitoringEnvironment()).toBe("preview");
+  });
+
+  it("prefers NEXT_PUBLIC_APP_ENV over NEXT_PUBLIC_VERCEL_ENV", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+
+    expect(resolveMonitoringEnvironment()).toBe("production");
+  });
+
   it("prefers NEXT_PUBLIC_APP_ENV over VERCEL_ENV and NODE_ENV", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_ENV", "preview");
     vi.stubEnv("VERCEL_ENV", "production");
