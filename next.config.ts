@@ -88,8 +88,9 @@ export default withSentryConfig(nextConfig, {
     deleteSourcemapsAfterUpload: true,
   },
 
+  applicationKey: "nycgrid",
+
   webpack: {
     treeshake: { removeDebugLogging: true },
-    unstable_sentryWebpackPluginOptions: { applicationKey: "nycgrid" },
   },
 });
