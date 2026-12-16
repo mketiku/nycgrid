@@ -42,6 +42,18 @@
       "mcp__claude_ai_Supabase__get_logs",
       "mcp__claude_ai_Supabase__list_tables",
       "WebSearch"
+    ],
+    "deny": [
+      "Bash(gh repo archive:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(git clean:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git reset --hard:*)"
     ]
   }
 }
