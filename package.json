@@ -34,7 +34,7 @@
     "@sentry/nextjs": "^11.17.0",
     "@tanstack/react-query": "^5.108.4",
     "@turf/area": "^7.5.1",
-    "@turf/boolean-point-in-polygon": "^7.4.0",
+    "@turf/boolean-point-in-polygon": "^7.5.1",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "gifenc": "^1.0.3",
