@@ -69,7 +69,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",
     "msw": "^3.0.7",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "react-doctor": "^0.9.23",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
