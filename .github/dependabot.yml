@@ -7,6 +7,12 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      # @types/node follows the Node major the app runs on: 24, from
+      # package.json engines and CI's NODE_VERSION. Lift this when the
+      # runtime moves to a newer major.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
     groups:
       react:
         patterns:
