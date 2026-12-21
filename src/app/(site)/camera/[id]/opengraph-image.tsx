@@ -1,10 +1,15 @@
 import { ImageResponse } from "next/og";
 import { CAMERAS } from "@/lib/cameras/data";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 export const alt = "NYC traffic camera — nycgrid";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+// The image only changes with a deploy, so render each camera's once and cache it.
+export function generateStaticParams() {
+  return [];
+}
 
 interface ImageProps {
   params: Promise<{ id: string }>;

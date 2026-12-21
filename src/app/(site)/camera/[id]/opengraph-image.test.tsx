@@ -16,7 +16,7 @@ vi.mock("next/og", () => ({
   },
 }));
 
-import Image, { alt, contentType, size } from "./opengraph-image";
+import Image, { alt, contentType, generateStaticParams, size } from "./opengraph-image";
 import { CAMERAS } from "@/lib/cameras/data";
 
 const anyCamera = CAMERAS[0];
@@ -55,6 +55,10 @@ describe("camera/[id] opengraph image", () => {
     expect(alt).toBe("NYC traffic camera — nycgrid");
     expect(contentType).toBe("image/png");
     expect(size).toEqual({ width: 1200, height: 630 });
+  });
+
+  it("is cached on first request instead of rendered every time", () => {
+    expect(generateStaticParams()).toEqual([]);
   });
 
   it("renders a static branded image with camera name and area — no fetch", async () => {

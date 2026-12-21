@@ -1,11 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { notFound, mockFetchCameraContext, mockGetCameraLore } = vi.hoisted(() => ({
+const { notFound, mockGetCameraLore } = vi.hoisted(() => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
-  mockFetchCameraContext: vi.fn(),
   mockGetCameraLore: vi.fn(),
 }));
 
@@ -19,10 +18,6 @@ vi.mock("next/link", () => ({
       {children}
     </a>
   ),
-}));
-
-vi.mock("@/features/context/lib/fetch-context", () => ({
-  fetchCameraContext: mockFetchCameraContext,
 }));
 
 vi.mock("@/lib/cameras/lore", () => ({
@@ -59,23 +54,16 @@ vi.mock("@/features/camera-feed/RecommendationsCard", () => ({
   RecommendationsCard: () => <div data-testid="recommendations-card" />,
 }));
 
-vi.mock("@/features/context/ContextPanel", () => ({
-  ContextPanel: ({
-    camera,
-    context,
-  }: {
-    camera: { id: string; displayName: string };
-    context: { weather: { description: string } | null };
-  }) => (
+vi.mock("@/features/context/LiveContextPanel", () => ({
+  LiveContextPanel: ({ camera }: { camera: { id: string; displayName: string } }) => (
     <div data-testid="context-panel">
       <span>{camera.id}</span>
       <span>{camera.displayName}</span>
-      <span>{context.weather?.description ?? "no-weather"}</span>
     </div>
   ),
 }));
 
-import CameraDetailPage, { generateMetadata } from "./page";
+import CameraDetailPage, { generateMetadata, generateStaticParams, revalidate } from "./page";
 import { CAMERAS } from "@/lib/cameras/data";
 import { FEATURED_CAMERAS } from "@/features/context/lib/featured-cameras";
 
@@ -92,17 +80,21 @@ if (!featuredCamera || !middleFeaturedCamera || !nonFeaturedCamera) {
 describe("camera/[id] page", () => {
   beforeEach(() => {
     notFound.mockClear();
-    mockFetchCameraContext.mockReset();
-    mockFetchCameraContext.mockResolvedValue({
-      weather: { temperature: 68, description: "Clear", isDaytime: true },
-      events: [],
-      transitAlerts: [],
-      citibike: null,
-      tides: null,
-      buses: [],
-    });
     mockGetCameraLore.mockReset();
     mockGetCameraLore.mockReturnValue([{ category: "history", fact: "A lore fact" }]);
+  });
+
+  it("is cached on first visit, for a day at most because recommendations rotate daily", () => {
+    expect(generateStaticParams()).toEqual([]);
+    expect(revalidate).toBeGreaterThan(0);
+    expect(revalidate).toBeLessThanOrEqual(86_400);
+  });
+
+  it("makes no request while rendering, so live data cannot shorten the page's cache", async () => {
+    const fetchSpy = vi.spyOn(global, "fetch");
+    await CameraDetailPage({ params: Promise.resolve({ id: featuredCamera.id }) });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 
   it("returns camera metadata for a known camera and falls back on failures", async () => {
@@ -134,10 +126,8 @@ describe("camera/[id] page", () => {
     expect(screen.getByTestId("camera-detail-client")).toHaveTextContent("show-raw-name");
 
     expect(mockGetCameraLore).not.toHaveBeenCalled();
-    expect(mockFetchCameraContext).toHaveBeenCalledWith(middleFeaturedCamera);
 
     expect(screen.getByTestId("context-panel")).toHaveTextContent(middleFeaturedCamera.id);
-    expect(screen.getByTestId("context-panel")).toHaveTextContent("Clear");
 
     expect(screen.getByRole("link", { name: /Prev/i })).toHaveAttribute(
       "href",
@@ -159,14 +149,13 @@ describe("camera/[id] page", () => {
     expect(screen.getByTestId("camera-info-card")).toBeInTheDocument();
   });
 
-  it("renders a non-featured camera with featured-context fallback and no featured fetch", async () => {
+  it("renders a non-featured camera without the live context panel", async () => {
     render(await CameraDetailPage({ params: Promise.resolve({ id: nonFeaturedCamera.id }) }));
 
     expect(screen.getByTestId("camera-detail-client")).toHaveTextContent(nonFeaturedCamera.id);
     expect(screen.getByTestId("camera-detail-client")).toHaveTextContent(nonFeaturedCamera.name);
     expect(screen.getByTestId("camera-detail-client")).toHaveTextContent("hide-raw-name");
 
-    expect(mockFetchCameraContext).not.toHaveBeenCalled();
     expect(screen.queryByTestId("context-panel")).not.toBeInTheDocument();
     expect(screen.getByTestId("camera-info-card")).toBeInTheDocument();
     expect(

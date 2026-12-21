@@ -6,12 +6,19 @@ import { CAMERAS } from "@/lib/cameras/data";
 import { haversineKm } from "@/lib/cameras/geo";
 import { getCameraLore } from "@/lib/cameras/lore";
 import { FEATURED_CAMERAS } from "@/features/context/lib/featured-cameras";
-import { fetchCameraContext } from "@/features/context/lib/fetch-context";
-import { ContextPanel } from "@/features/context/ContextPanel";
+import { LiveContextPanel } from "@/features/context/LiveContextPanel";
 import { CameraInfoCard } from "@/features/camera-feed/CameraInfoCard";
 import { RecommendationsCard } from "@/features/camera-feed/RecommendationsCard";
 import { getRecommendationsForCamera } from "@/lib/recommendations";
 import { CameraDetailClient } from "./CameraDetailClient";
+
+// Recommendations rotate daily; live context loads in the browser instead.
+export const revalidate = 86400;
+
+// No paths at build: each camera is rendered on its first visit, then cached.
+export function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -45,8 +52,6 @@ export default async function CameraDetailPage({ params }: PageProps) {
     featuredIndex >= 0 && featuredIndex < FEATURED_CAMERAS.length - 1
       ? FEATURED_CAMERAS[featuredIndex + 1]
       : null;
-
-  const context = featuredCamera ? await fetchCameraContext(featuredCamera) : null;
 
   const recommendations = getRecommendationsForCamera(camera);
 
@@ -133,9 +138,7 @@ export default async function CameraDetailPage({ params }: PageProps) {
 
           {/* Context column */}
           <div className="flex flex-col gap-4">
-            {featuredCamera && context && (
-              <ContextPanel camera={featuredCamera} context={context} />
-            )}
+            {featuredCamera && <LiveContextPanel camera={featuredCamera} />}
             <CameraInfoCard
               camera={camera}
               nearbyCameras={nearbyCameras.slice(0, 4)}

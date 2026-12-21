@@ -4,10 +4,38 @@ import type { BusArrival, CameraContextData, FeaturedCamera, TideData } from "./
 
 interface ContextPanelProps {
   camera: FeaturedCamera;
-  context: CameraContextData;
+  /** Null while loading, or when the live data could not be loaded. */
+  context: CameraContextData | null;
+  loading?: boolean;
 }
 
-export function ContextPanel({ camera, context }: ContextPanelProps) {
+export function ContextPanel({ camera, context, loading = false }: ContextPanelProps) {
+  return (
+    <div className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-lg overflow-hidden">
+      <div className="px-4 py-3 border-b border-[var(--color-border)]">
+        <h2 className="font-mono text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-widest">
+          Context
+        </h2>
+      </div>
+
+      <div className="divide-y divide-[var(--color-border)]">
+        {context && <LiveRows context={context} hasLore={!!camera.lore} />}
+        {!context && loading && <LoadingRows />}
+        {!context && !loading && <EmptyMessage>Live context unavailable</EmptyMessage>}
+
+        {camera.lore && (
+          <ContextRow
+            icon={<BookOpen className="w-3.5 h-3.5" />}
+            label="Lore"
+            value={camera.lore}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LiveRows({ context, hasLore }: { context: CameraContextData; hasLore: boolean }) {
   const { weather, events, transitAlerts, citibike, tides, buses, venueEvent } = context;
   const hasAnyContext =
     weather ||
@@ -19,78 +47,84 @@ export function ContextPanel({ camera, context }: ContextPanelProps) {
     !!venueEvent;
 
   return (
-    <div className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-lg overflow-hidden">
-      <div className="px-4 py-3 border-b border-[var(--color-border)]">
-        <h2 className="font-mono text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-widest">
-          Context
-        </h2>
-      </div>
+    <>
+      {venueEvent && <VenueEventRow event={venueEvent} />}
 
-      <div className="divide-y divide-[var(--color-border)]">
-        {venueEvent && <VenueEventRow event={venueEvent} />}
+      {weather && (
+        <ContextRow
+          icon={<Cloud className="w-3.5 h-3.5" />}
+          label="Weather"
+          value={`${weather.temperature}°F · ${weather.description}`}
+        />
+      )}
 
-        {weather && (
-          <ContextRow
-            icon={<Cloud className="w-3.5 h-3.5" />}
-            label="Weather"
-            value={`${weather.temperature}°F · ${weather.description}`}
-          />
-        )}
+      {events.length > 0 && (
+        <ContextRow
+          icon={<CalendarDays className="w-3.5 h-3.5" />}
+          label="Event"
+          value={humanizeEventName(events[0].name)}
+        />
+      )}
 
-        {events.length > 0 && (
-          <ContextRow
-            icon={<CalendarDays className="w-3.5 h-3.5" />}
-            label="Event"
-            value={humanizeEventName(events[0].name)}
-          />
-        )}
+      {transitAlerts.length > 0 && (
+        <ContextRow
+          icon={<Train className="w-3.5 h-3.5" />}
+          label="Transit"
+          value={transitAlerts[0].summary}
+          valueClass="text-[var(--color-text-primary)]"
+        />
+      )}
 
-        {transitAlerts.length > 0 && (
-          <ContextRow
-            icon={<Train className="w-3.5 h-3.5" />}
-            label="Transit"
-            value={transitAlerts[0].summary}
-            valueClass="text-[var(--color-text-primary)]"
-          />
-        )}
+      {transitAlerts.length === 0 && (
+        <ContextRow
+          icon={<Train className="w-3.5 h-3.5" />}
+          label="Transit"
+          value="No alerts on nearby lines"
+          valueClass="text-[var(--color-text-muted)]"
+        />
+      )}
 
-        {transitAlerts.length === 0 && (
-          <ContextRow
-            icon={<Train className="w-3.5 h-3.5" />}
-            label="Transit"
-            value="No alerts on nearby lines"
-            valueClass="text-[var(--color-text-muted)]"
-          />
-        )}
+      {citibike && (
+        <ContextRow
+          icon={<Bike className="w-3.5 h-3.5" />}
+          label="Citibike"
+          value={`${citibike.docksAvailable} docks · ${citibike.bikesAvailable} bikes @ ${citibike.stationName}`}
+        />
+      )}
 
-        {citibike && (
-          <ContextRow
-            icon={<Bike className="w-3.5 h-3.5" />}
-            label="Citibike"
-            value={`${citibike.docksAvailable} docks · ${citibike.bikesAvailable} bikes @ ${citibike.stationName}`}
-          />
-        )}
+      {tides && <TidesRow tides={tides} />}
 
-        {tides && <TidesRow tides={tides} />}
+      {buses.length > 0 && <BusesRow arrivals={buses} />}
 
-        {buses.length > 0 && <BusesRow arrivals={buses} />}
+      {!hasAnyContext && !hasLore && <EmptyMessage>No live context available</EmptyMessage>}
+    </>
+  );
+}
 
-        {camera.lore && (
-          <ContextRow
-            icon={<BookOpen className="w-3.5 h-3.5" />}
-            label="Lore"
-            value={camera.lore}
-          />
-        )}
-
-        {!hasAnyContext && !camera.lore && (
-          <div className="px-4 py-4">
-            <p className="font-mono text-xs text-[var(--color-text-muted)]">
-              No live context available
-            </p>
+function LoadingRows() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading live context"
+      className="divide-y divide-[var(--color-border)]"
+    >
+      {["w-32", "w-40", "w-48"].map((width) => (
+        <div key={width} className="px-4 py-3 flex items-start gap-3">
+          <div className="mt-0.5 h-3.5 w-3.5 rounded bg-[var(--color-elevated)] animate-pulse shrink-0" />
+          <div className="flex flex-col gap-1.5">
+            <div className="h-2 w-14 rounded bg-[var(--color-elevated)] animate-pulse" />
+            <div className={`h-3 ${width} rounded bg-[var(--color-elevated)] animate-pulse`} />
           </div>
-        )}
-      </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-4 py-4">
+      <p className="font-mono text-xs text-[var(--color-text-muted)]">{children}</p>
     </div>
   );
 }
