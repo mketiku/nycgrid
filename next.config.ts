@@ -25,6 +25,8 @@ if (sentryEnabled && process.env.VERCEL_ENV === "production" && buildSha === "un
 }
 
 const nextConfig: NextConfig = {
+  // AGENTS.md is hand-written; don't let `next dev` append to it.
+  agentRules: false,
   env: {
     // One release name for every runtime's Sentry.init and the upload below.
     NEXT_PUBLIC_SENTRY_RELEASE: sentryRelease,
@@ -32,6 +34,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "",
   },
   experimental: {
+    agentUpgrade: false,
     // `typescript` is aliased to the TS 6 compat package (only ships `tsc6`) so
     // typescript-eslint keeps a compiler API; check via that API, not `typescript/bin/tsc`.
     useTypeScriptCli: false,
