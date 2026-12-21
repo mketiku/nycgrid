@@ -270,8 +270,8 @@ Curated collections live in `src/lib/collections/data.ts` as a typed static arra
 
 ## Key Constraints
 
-- **Vercel Hobby**: 100GB bandwidth, 10s function timeout — keep route handlers fast
+- **Vercel**: usage is metered — keep route handlers fast and cache responses where possible
 - **DOT cameras**: JPEG snapshots only (not MJPEG/video) — client controls refresh rate
 - **Cross-origin images**: always proxy through `/api/camera-image/[id]` for canvas ops
-- **In-memory rate limiter**: resets on cold start — acceptable for Hobby tier, replace with Redis for production scale
+- **In-memory rate limiter**: resets on cold start — acceptable at current scale, replace with Redis for production scale
 - **LocalStorage persistence**: shots, favourites, recently viewed — no backend required for Phase 1

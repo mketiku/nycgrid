@@ -25,7 +25,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
         disallow: ["/"],
       },
-      // Block aggressive SEO crawlers that burn free-tier invocations
+      // Block aggressive SEO crawlers that burn function invocations
       {
         userAgent: ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "BLEXBot"],
         disallow: ["/"],

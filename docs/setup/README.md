@@ -6,7 +6,7 @@ Everything you need to get NycGrid running locally and in production.
 
 | Service                | Required?                   | Cost              | Guide                                            |
 | ---------------------- | --------------------------- | ----------------- | ------------------------------------------------ |
-| Vercel                 | For production              | Free (Hobby plan) | [vercel.md](./vercel.md)                         |
+| Vercel                 | For production              | Usage-based       | [vercel.md](./vercel.md)                         |
 | NYC Open Data          | No — events panel           | Free (app token)  | [nyc-open-data.md](./nyc-open-data.md)           |
 | 511NY (transit alerts) | No — transit alerts panel   | Free (API key)    | [transit.md](./transit.md)                       |
 | MTA BusTime            | No — bus arrivals panel     | Free (API key)    | [bustime.md](./bustime.md)                       |

@@ -39,7 +39,7 @@ NycGrid expands on that idea into a full city exploration experience — richer 
 1. **Public data, creative use** — these cameras are paid for by NYC taxpayers. We're just making them worth exploring.
 2. **Privacy by design** — no storing images, no identifying individuals, no aggregating behavioral data
 3. **Mobile-first** — designed for the phone in your pocket; works anywhere
-4. **Cheap to run** — Vercel Hobby + public/free-tier APIs until proven traction
+4. **Cheap to run** — Low-cost hosting + public/free-tier APIs until proven traction
 
 ---
 
@@ -222,7 +222,7 @@ See `docs/context/style-guide.md` for full token tables and component patterns.
 | Weather (ambient) | Open-Meteo                              | Free, no key; city-wide code for audio mixing |
 | Tides             | NOAA CO-OPS API                         | Free, authoritative for US coastal stations   |
 | Error tracking    | Vercel logs + observability             | Runtime logs, request health, platform-native |
-| Hosting           | Vercel Hobby                            | Free, Next.js-native                          |
+| Hosting           | Vercel                                  | Next.js-native                                |
 | Package manager   | Bun                                     | Fast, consistent lockfile                     |
 | Testing           | Vitest (unit/component/integration)     | Three-tier project split; coverage enforced   |
 

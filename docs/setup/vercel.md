@@ -1,6 +1,6 @@
 # Vercel Setup
 
-Vercel hosts the Next.js app. The **Hobby plan** (free) is sufficient for NycGrid.
+Vercel hosts the Next.js app.
 
 ---
 
@@ -69,16 +69,9 @@ Every pull request and push to a non-main branch gets its own preview URL automa
 
 ---
 
-## Build & function limits (Hobby plan)
+## Limits and cost
 
-| Limit                           | Value           |
-| ------------------------------- | --------------- |
-| Build time                      | 45 minutes      |
-| Serverless function execution   | 300 seconds max |
-| Bandwidth                       | 100 GB/month    |
-| Serverless function invocations | 100,000/month   |
-
-NycGrid is a read-heavy app (map tiles, camera images) — the function invocation limit is rarely a concern. Camera images are fetched directly from the NYC DOT API by the browser, not through Vercel functions.
+Limits depend on your plan, so check Vercel's [limits](https://vercel.com/docs/limits) page. Camera images requested through `/api/camera-image/[id]` run a Vercel function on every CDN cache miss, which makes that route the main driver of function usage. See [platform-constraints.md](../context/platform-constraints.md#vercel) for how NycGrid keeps it down.
 
 ---
 

@@ -11,7 +11,7 @@ NycGrid captures JPEG snapshots from the NYC DOT camera network. The CV pipeline
 - **No client-side inference.** Run models in a Next.js Route Handler or a dedicated worker. Browser canvas ops (photobooth, GIF) are not CV — keep them separate.
 - **Proxy frames first.** Always fetch frames through `/api/camera-image/[id]` — direct DOT URLs are cross-origin and cannot be read by server canvas/sharp ops without re-fetching.
 - **Cache aggressively.** DOT snapshots update every ~15s. Do not trigger CV on every request — debounce or schedule at the frame refresh rate.
-- **Cost out before merging.** Any new periodic CV call must be costed against Vercel Hobby limits in `docs/context/platform-constraints.md` before the PR is opened.
+- **Cost out before merging.** Any new periodic CV call must be costed against the Vercel guidance in `docs/context/platform-constraints.md` before the PR is opened.
 
 ## Adding a New CV Step
 
