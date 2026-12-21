@@ -47,27 +47,28 @@ graph TD
 
 ## Route Map
 
-| Route                    | Type          | Rendering                  | Description                                     |
-| ------------------------ | ------------- | -------------------------- | ----------------------------------------------- |
-| `/`                      | Page          | Server + ISR               | Landing page with top-scored camera spotlight   |
-| `/explore`               | Page          | Server (map island client) | Full-screen MapLibre camera map                 |
-| `/ambient`               | Page          | Client                     | Ken Burns camera drift with audio               |
-| `/camera/[id]`           | Page          | Server                     | Full-screen live feed + context panel           |
-| `/photobooth/[id]`       | Page          | Client                     | Canvas photobooth with 5 frame styles           |
-| `/gallery`               | Page          | Client                     | localStorage shot gallery                       |
-| `/collections`           | Page          | Server                     | Curated collection index                        |
-| `/collections/[slug]`    | Page          | Server                     | Named collection grid (up to 9 cameras)         |
-| `/collections/build`     | Page          | Client                     | Custom collection builder                       |
-| `/collections/custom`    | Page          | Server + Client            | Custom collection view via `?c=` param          |
-| `/stats`                 | Page          | Server                     | Per-borough camera count and online % dashboard |
-| `/about`                 | Page          | Server                     | Project info                                    |
-| `/legal/privacy`         | Page          | Server                     | Privacy policy                                  |
-| `/legal/terms`           | Page          | Server                     | Terms of service                                |
-| `/api/camera-image/[id]` | Route Handler | Edge/Server                | Same-origin JPEG proxy for canvas capture       |
-| `/api/context/weather`   | Route Handler | Server                     | NWS weather by lat/lng                          |
-| `/api/context/transit`   | Route Handler | Server                     | 511NY subway alerts by lines                    |
-| `/api/context/citibike`  | Route Handler | Server                     | Citibike station availability by lat/lng        |
-| `/api/context/events`    | Route Handler | Server                     | NYC Open Data permitted events by borough       |
+| Route                      | Type          | Rendering                  | Description                                     |
+| -------------------------- | ------------- | -------------------------- | ----------------------------------------------- |
+| `/`                        | Page          | Server + ISR               | Landing page with top-scored camera spotlight   |
+| `/explore`                 | Page          | Server (map island client) | Full-screen MapLibre camera map                 |
+| `/ambient`                 | Page          | Client                     | Ken Burns camera drift with audio               |
+| `/camera/[id]`             | Page          | Server + ISR (daily)       | Full-screen live feed + context panel           |
+| `/photobooth/[id]`         | Page          | Client                     | Canvas photobooth with 5 frame styles           |
+| `/gallery`                 | Page          | Client                     | localStorage shot gallery                       |
+| `/collections`             | Page          | Server                     | Curated collection index                        |
+| `/collections/[slug]`      | Page          | Server                     | Named collection grid (up to 9 cameras)         |
+| `/collections/build`       | Page          | Client                     | Custom collection builder                       |
+| `/collections/custom`      | Page          | Server + Client            | Custom collection view via `?c=` param          |
+| `/stats`                   | Page          | Server                     | Per-borough camera count and online % dashboard |
+| `/about`                   | Page          | Server                     | Project info                                    |
+| `/legal/privacy`           | Page          | Server                     | Privacy policy                                  |
+| `/legal/terms`             | Page          | Server                     | Terms of service                                |
+| `/api/camera-image/[id]`   | Route Handler | Server                     | Same-origin JPEG proxy for canvas capture       |
+| `/api/context/camera/[id]` | Route Handler | Server, CDN-cached 30s     | All live context for one featured camera        |
+| `/api/context/weather`     | Route Handler | Server                     | NWS weather by lat/lng                          |
+| `/api/context/transit`     | Route Handler | Server                     | 511NY subway alerts by lines                    |
+| `/api/context/citibike`    | Route Handler | Server                     | Citibike station availability by lat/lng        |
+| `/api/context/events`      | Route Handler | Server                     | NYC Open Data permitted events by borough       |
 
 ---
 
@@ -131,11 +132,11 @@ sequenceDiagram
     participant EXT as Weather / Transit / Citibike / Events
 
     B->>SC: GET /camera/[id]
-    SC->>API: fetch context (weather, transit, buses, citibike, events)
+    SC-->>B: cached HTML (rendered on first visit, then daily)
+    B->>API: GET /api/context/camera/{id} (featured cameras only)
     API->>EXT: fetch (each wrapped in try/catch, independent)
     EXT-->>API: data (or error — silently dropped)
-    API-->>SC: aggregated context
-    SC-->>B: rendered HTML + context
+    API-->>B: aggregated context (CDN-cached for 30s)
 
     loop Live feed refresh (15-30s)
         B->>DOT: GET /api/cameras/{id}/image (direct — no canvas)
@@ -175,13 +176,14 @@ graph TD
 
 **Rate limits per route:**
 
-| Route                    | Limit     | Window |
-| ------------------------ | --------- | ------ |
-| `/api/camera-image/[id]` | 60 req/IP | 1 min  |
-| `/api/context/weather`   | 30 req/IP | 1 min  |
-| `/api/context/citibike`  | 30 req/IP | 1 min  |
-| `/api/context/events`    | 30 req/IP | 1 min  |
-| `/api/context/transit`   | 20 req/IP | 1 min  |
+| Route                      | Limit     | Window |
+| -------------------------- | --------- | ------ |
+| `/api/camera-image/[id]`   | 60 req/IP | 1 min  |
+| `/api/context/camera/[id]` | 30 req/IP | 1 min  |
+| `/api/context/weather`     | 30 req/IP | 1 min  |
+| `/api/context/citibike`    | 30 req/IP | 1 min  |
+| `/api/context/events`      | 30 req/IP | 1 min  |
+| `/api/context/transit`     | 20 req/IP | 1 min  |
 
 ---
 
