@@ -168,7 +168,7 @@ Agents should use `.claude/skills/` for workflow guidance and `.claude/commands/
 - **Backend**: Current app features are public-read and API-light; future write paths should remain vendor-portable.
 - **Data Source**: NYC Department of Transportation open traffic camera API.
 - **Privacy**: This project uses 100% public data. Cameras are public infrastructure. Never build features that could be used to track specific individuals.
-- **Free Tier First**: Design for low-cost operation on Vercel Hobby and public/free-tier data providers until the project proves traction.
+- **Low Cost First**: Design for low-cost operation on Vercel and public/free-tier data providers until the project proves traction.
 - **Responsible API Client**: NycGrid must never cause undue load on any external service. Cache aggressively, use the most conservative refresh rate that meets the UX goal, and cost out any new periodic call against monthly limits before merging. Full rules in `docs/context/platform-constraints.md`.
-- **Platform**: Vercel Hobby + public APIs. See `docs/context/platform-constraints.md` for limits and rules.
+- **Platform**: Vercel + public APIs. See `docs/context/platform-constraints.md` for limits and rules.
 - **Static assets (audio)**: Hosted in the `mketiku/nycgrid-assets` GitHub repo and served via jsDelivr CDN (`https://cdn.jsdelivr.net/gh/mketiku/nycgrid-assets@<tag>/...`). When adding new files: (1) push to `nycgrid-assets`, (2) cut a new semver tag (`v1.1.0`, `v1.2.0`, etc.), (3) update the `CDN` constant in `src/features/ambient/AmbientPlayer.tsx` to match, (4) **update the `media-src` directive in `src/lib/security/headers.ts`** to the new tag — the CSP pins the exact tag and will block playback if it falls behind, and commit all three changes together. Always reference a pinned tag — never `@main`. jsDelivr caches tagged URLs forever; old tagged URLs remain valid after a version bump.

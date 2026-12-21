@@ -5,7 +5,7 @@ Use this skill when deciding whether to skip a GitHub Actions run, a Vercel buil
 ## When to Use
 
 - Before committing docs, ADRs, translations, or config changes that don't affect the running app.
-- When GitHub Actions minutes are running low (Hobby: 2,000/month).
+- When GitHub Actions minutes are running low.
 - When a change would trigger a Vercel build that serves no purpose (e.g. a ROADMAP edit).
 - When setting up a new project and wiring the Vercel Ignored Build Step for the first time.
 
@@ -140,8 +140,8 @@ fi
 
 Key decisions:
 
-- `--max-time 30` is **seconds** (not minutes). Set conservatively — a cold render on Vercel Hobby takes ~5–10s.
+- `--max-time 30` is **seconds** (not minutes). Set conservatively — a cold render on Vercel takes ~5–10s.
 - `SKIPPED` (404) is expected for names/items that don't exist — exclude from failure rate.
 - 25% threshold: permissive enough for transient 429s, strict enough to catch Vercel being down.
-- Don't exceed 2–3 parallel curl requests on Vercel Hobby — Function concurrency limit is low; more parallelism causes 429 cascades.
+- Don't exceed 2–3 parallel curl requests — more parallelism can cause 429 cascades.
 - Set `timeout-minutes` on the job (5–10 min max for warmups).

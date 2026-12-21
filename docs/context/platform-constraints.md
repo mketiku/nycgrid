@@ -14,20 +14,19 @@ NycGrid is a guest on every external service it calls. The following rules apply
 
 ---
 
-## Vercel (Hobby Plan)
+## Vercel
 
-- **Bandwidth**: 100 GB/month
-- **Serverless Functions**: 100 GB-hrs/month execution
-- **Build minutes**: 6,000/month
-- **Function timeout**: 300s default (all plans)
-- **Cron jobs**: 1 per project (use carefully for Phase 3 CV)
-- **Image optimization**: 1,000 source images/month (use `next/image` judiciously)
+Most Vercel usage is metered, so treat every function call, cache write and transferred byte as a cost. See Vercel's [limits](https://vercel.com/docs/limits) and [pricing](https://vercel.com/docs/pricing) for current numbers.
 
-### Data Cache billing (from 2027-01-29)
+- **Function calls**: The proxy (`src/proxy.ts`) and the route handler both run on an uncached API request, so high-frequency endpoints cost the most. `/api/camera-image/[id]` is the main one.
+- **CDN caching**: Set `Cache-Control: s-maxage` on responses that can be shared between users.
+- **Cron jobs**: Use sparingly, and cost out each one before merging.
+- **Image optimization**: Use `next/image` judiciously.
 
-Vercel bills `fetch` caching (`next: { revalidate }`) and `unstable_cache` reads and writes as Runtime Cache from 2027-01-29 ([rates](https://vercel.com/docs/pricing/regional-pricing)). NycGrid is the heaviest user on the team: every external API fetch in `src/features/context/lib/` goes through it.
+### Data Cache
 
-- **Measured 2026-10-31** (Observability → Runtime Cache → Data Cache, production, 24h): 40K reads / 4.2K writes, 87.8% hit rate. Roughly $1/month at list rates. Not worth optimising at this volume.
+Treat `fetch` caching (`next: { revalidate }`) and `unstable_cache` reads and writes as billable ([rates](https://vercel.com/docs/pricing/regional-pricing)). Every external API fetch in `src/features/context/lib/` goes through this cache.
+
 - **Don't disable the Data Cache** to save money: the hit rate is what keeps traffic to NWS, Citi Bike and MTA within the limits below.
 - **If cost grows**, start with the shortest TTLs (`/api/camera-image/[id]` at 10s, buses at 30s). A CDN `Cache-Control: s-maxage` on the response keeps most requests from reaching the function or the Data Cache.
 - **Cache keys are full URLs**, so the dashboard's entry list shows the MTA Bus Time `key=` query param to anyone with project access.
@@ -143,7 +142,7 @@ NycGrid relies on `localStorage` and `sessionStorage` for persistence. To preven
 
 - **Package**: `@vercel/analytics@2.0.1` — injected via `<Analytics />` in the root layout
 - **What it tracks**: Page views and unique visitors only. No cookies, no fingerprinting, no personal data collected. Compliant with GDPR/CCPA without a consent banner.
-- **Hobby plan limit**: 2,500 events/day (≈75,000/month). No overage charges — tracking simply stops if the limit is hit.
+- **Cost**: Billed per event. See [pricing](https://vercel.com/docs/analytics/limits-and-pricing).
 - **Failure mode**: Graceful no-op — if the script is blocked (ad blocker, CSP mismatch) the page continues to function normally.
 - **Privacy disclosure**: About page (`/about`) states analytics usage explicitly.
 - **CSP**: Vercel Analytics requires `script-src` and `connect-src` to allow `va.vercel-scripts.com` — verify this is present in `src/lib/security/headers.ts` if CSP is tightened.

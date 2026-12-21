@@ -8,7 +8,7 @@ Run this every morning before starting work. It takes ~2–3 minutes.
 
 ## Context
 
-Project: **NycGrid** — NYC traffic camera explorer. Next.js 16, React 19, TypeScript, MapLibre GL, Vercel Hobby. **Phase 1 (Browse & Shoot) is shipped.** Currently building toward Phase 2 (Civic Layers). Platform constraints and API usage rules are in `docs/context/platform-constraints.md` — these are non-negotiable.
+Project: **NycGrid** — NYC traffic camera explorer. Next.js 16, React 19, TypeScript, MapLibre GL, Vercel. **Phase 1 (Browse & Shoot) is shipped.** Currently building toward Phase 2 (Civic Layers). Platform constraints and API usage rules are in `docs/context/platform-constraints.md` — these are non-negotiable.
 
 **Bias note:** The goal is leverage, not busywork. API rate limit violations or data policy issues (NYC DOT agreement) take absolute priority over any feature work. Phase 2 gate items outrank polish.
 
@@ -65,7 +65,7 @@ Do not fix anything. Research only.
 **Prompt:**
 
 ```
-You are a platform health monitor for NycGrid. The project runs on Vercel Hobby and calls multiple external APIs (NYC DOT, MTA, OpenWeatherMap, etc.).
+You are a platform health monitor for NycGrid. The project runs on Vercel and calls multiple external APIs (NYC DOT, MTA, OpenWeatherMap, etc.).
 
 Read docs/context/platform-constraints.md in full to understand all hard limits and responsible-use rules.
 
