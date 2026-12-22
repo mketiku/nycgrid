@@ -1,32 +1,9 @@
-import { test, expect } from "@playwright/test";
-
-// Minimal 1x1 JPEG (valid binary, avoids broken-image in tests)
-const STUB_JPEG = Buffer.from(
-  "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
-    "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
-    "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
-    "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABgUEB" +
-    "/8QAIRAAAQMEAwEAAAAAAAAAAAAAAQIDBAAFERIhMUH/xAAUAQEAAAAAAAAAAAAAAAAAAAAA" +
-    "/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Amm2tLa2ghhihijhjjjjjjj" +
-    "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj/2Q==",
-  "base64"
-);
+import { test, expect } from "./fixtures";
 
 test.describe("Explore flow", () => {
-  test.beforeEach(async ({ page }) => {
-    // Stub all camera image proxy requests — no real DOT calls
-    await page.route("**/api/camera-image/**", (route) => {
-      route.fulfill({
-        status: 200,
-        contentType: "image/jpeg",
-        body: STUB_JPEG,
-      });
-    });
-  });
-
   test("homepage renders the NYCGRID heading", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("NYCGRID");
+    await expect(page.getByRole("heading", { level: 1, name: /NYCGRID/i })).toBeVisible();
   });
 
   test("explore page mounts the map container", async ({ page }) => {
@@ -46,10 +23,8 @@ test.describe("Explore flow", () => {
 
     // The desktop camera browser list is visible at ≥1280px viewport (default Desktop Chrome)
     // Click the first camera button in the browse list
-    const firstCameraButton = page
-      .getByRole("button", { name: /MHB-30|Atlantic Ave|Hylan Ave/i })
-      .first();
-    await firstCameraButton.waitFor({ state: "visible", timeout: 15_000 });
+    const firstCameraButton = page.getByTestId("camera-list-item").first();
+    await expect(firstCameraButton).toBeVisible({ timeout: 15_000 });
     await firstCameraButton.click();
 
     // Camera panel should open with role="dialog"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Camera } from "@/lib/cameras/types";
@@ -40,14 +40,15 @@ interface PhotoboothPreflightProps {
 }
 
 const STORAGE_KEY = "nycgrid-photobooth-agreed";
+const noopSubscribe = () => () => {};
+const getClientAgreed = () => localStorage.getItem(STORAGE_KEY) === "1";
+const getServerAgreed = () => false;
 
 export function PhotoboothPreflight({ camera, venueEvent }: PhotoboothPreflightProps) {
   const [agreed, setAgreed] = useState(false);
-  const [ready, setReady] = useState(() => {
-    /* c8 ignore next */
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem(STORAGE_KEY) === "1";
-  });
+  const [readyOverride, setReadyOverride] = useState(false);
+  const storedAgreed = useSyncExternalStore(noopSubscribe, getClientAgreed, getServerAgreed);
+  const ready = readyOverride || storedAgreed;
 
   if (ready) {
     return <PhotoboothClient camera={camera} venueEvent={venueEvent} />;
@@ -119,7 +120,10 @@ export function PhotoboothPreflight({ camera, venueEvent }: PhotoboothPreflightP
         <p className="font-mono text-xs text-[var(--color-text-secondary)] leading-relaxed">
           {TERMS}
         </p>
-        <label className="flex items-start gap-3 cursor-pointer group">
+        <label
+          data-testid="photobooth-terms-label"
+          className="flex items-start gap-3 cursor-pointer group"
+        >
           <div className="relative mt-0.5 shrink-0">
             <input
               type="checkbox"
@@ -165,7 +169,7 @@ export function PhotoboothPreflight({ camera, venueEvent }: PhotoboothPreflightP
           disabled={!agreed}
           onClick={() => {
             localStorage.setItem(STORAGE_KEY, "1");
-            setReady(true);
+            setReadyOverride(true);
           }}
         >
           Open photobooth

@@ -21,9 +21,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "bun run dev",
+    command: process.env.CI ? "bun run build && bun run start -- -p 3200" : "bun run dev",
     url: "http://localhost:3200",
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: process.env.CI ? 240_000 : 120_000,
   },
 });
