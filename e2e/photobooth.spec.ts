@@ -1,41 +1,13 @@
-import { test, expect } from "@playwright/test";
-
-// First camera ID from src/lib/cameras/data.ts
-const CAMERA_ID = "00077ee3-2c13-4674-adbd-a51b3484b0be";
-
-const STUB_JPEG = Buffer.from(
-  "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U" +
-    "HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgN" +
-    "DRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy" +
-    "MjL/wAARCAABAAEDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABgUEB" +
-    "/8QAIRAAAQMEAwEAAAAAAAAAAAAAAQIDBAAFERIhMUH/xAAUAQEAAAAAAAAAAAAAAAAAAAAA" +
-    "/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Amm2tLa2ghhihijhjjjjjjj" +
-    "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj/2Q==",
-  "base64"
-);
+import { test, expect, FIRST_CAMERA } from "./fixtures";
 
 test.describe("Photobooth flow", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route("**/api/camera-image/**", (route) => {
-      route.fulfill({
-        status: 200,
-        contentType: "image/jpeg",
-        body: STUB_JPEG,
-      });
-    });
-  });
-
   test("shows preflight screen with terms agreement on first visit", async ({ page }) => {
-    // Clear localStorage so preflight always shows
-    await page.goto(`/photobooth/${CAMERA_ID}`);
-    await page.evaluate(() => localStorage.removeItem("nycgrid-photobooth-agreed"));
-    await page.reload();
+    await page.goto(`/photobooth/${FIRST_CAMERA.id}`);
 
     await expect(page.getByRole("heading", { name: /before you head out/i })).toBeVisible();
 
     // Agree to terms — the checkbox is sr-only with a custom visual overlay.
-    // Click the label text instead, which is the intended interaction target.
-    const termsLabel = page.getByText(/I've read the above and agree/i);
+    const termsLabel = page.getByTestId("photobooth-terms-label");
     await expect(termsLabel).toBeVisible();
     await termsLabel.click();
 
@@ -45,14 +17,37 @@ test.describe("Photobooth flow", () => {
   });
 
   test("capture button is visible after accepting terms", async ({ page }) => {
-    // Pre-set agreement in localStorage before navigation
-    await page.goto("/");
-    await page.evaluate(() => localStorage.setItem("nycgrid-photobooth-agreed", "1"));
+    await page.addInitScript(() => {
+      localStorage.setItem("nycgrid-photobooth-agreed", "1");
+    });
 
-    await page.goto(`/photobooth/${CAMERA_ID}`);
+    await page.goto(`/photobooth/${FIRST_CAMERA.id}`);
 
     // Should land directly on the photobooth client (no preflight)
     const captureButton = page.getByRole("button", { name: /shoot/i });
     await expect(captureButton).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("captures a polaroid shot and saves it to the gallery", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("nycgrid-photobooth-agreed", "1");
+    });
+
+    await page.goto(`/photobooth/${FIRST_CAMERA.id}`);
+
+    // Select 1-shot Polaroid frame for a single 3s countdown
+    await page.getByRole("button", { name: /polaroid/i }).click();
+    await page.getByRole("button", { name: /shoot/i }).click();
+
+    // Wait for result state (Save button appears when canvas compositing finishes)
+    await expect(page.getByRole("button", { name: /^save$/i })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Navigate to /gallery and verify the auto-saved shot appears
+    await page.goto("/gallery");
+    await expect(page.getByRole("heading", { name: /my gallery/i })).toBeVisible();
+    await expect(page.getByText(/no shots yet/i)).not.toBeVisible();
+    await expect(page.getByText(FIRST_CAMERA.name).first()).toBeVisible();
   });
 });

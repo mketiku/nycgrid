@@ -1344,6 +1344,7 @@ function CameraListItem({
         ) : null}
         <button
           type="button"
+          data-testid="camera-list-item"
           onClick={(event) => {
             if (isSelectMode) {
               onToggleSelection(camera.id);
