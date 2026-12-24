@@ -67,7 +67,7 @@
     "eslint-config-prettier": "^10.2.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.7.1",
     "msw": "^3.0.7",
     "prettier": "^3.10.3",
     "react-doctor": "^0.9.23",
