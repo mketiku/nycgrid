@@ -40,7 +40,7 @@
     "gifenc": "^1.0.3",
     "lucide-react": "^1.96.0",
     "maplibre-gl": "^6.23.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.3",
     "next": "16.5.2",
     "posthog-js": "^1.467.13",
     "react": "19.3.1",
